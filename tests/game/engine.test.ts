@@ -51,7 +51,7 @@ describe("new game (002.BAS)", () => {
     const events = game.startMission();
     const s = game.state;
     expect(events[0]?.type).toBe("missionStart");
-    expect(s.energy + s.shields).toBeGreaterThan(0);
+    if (!s.docked) expect(s.shields).toBeGreaterThan(0); // starts at 6000 unless docked or hit
     expect(s.newMission).toBe(false);
     expect(s.record[s.quadrant.row - 1]![s.quadrant.col - 1]).toBe(s.galaxy[s.quadrant.row - 1]![s.quadrant.col - 1]);
     const map = drawQuadrant(s).join("");

@@ -83,6 +83,8 @@ export class Game {
     return this.run(() => {
       const s = this.state;
       this.emit({ type: "missionStart", quadrant: quadrantName(s.quadrant.row, s.quadrant.col) });
+      s.energy = 4000;
+      s.shields = 6000;
       this.enterNewQuadrant();
     });
   }
@@ -234,7 +236,7 @@ export class Game {
       if (s.shields < 0) s.shields = 0;
       if (s.energy + s.shields < 1000) this.lowEnergyWarning();
       if (s.energy < MAX_ENERGY * 0.1 && s.damage[System.ShieldControl - 1]! < 0) {
-        this.emit({ type: "lowEnergy", critical: true, shieldsPercent: null });
+        this.emit({ type: "reserveLowShieldControlDamaged" });
       }
       if (s.deadline - s.stardate <= 10) {
         this.emit({ type: "deadlineNear", stardatesLeft: int(s.deadline - s.stardate) });

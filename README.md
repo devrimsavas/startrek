@@ -8,7 +8,8 @@ The port is written in TypeScript and draws on an HTML canvas that behaves like 
 
 - [x] Retro VGA screen layer (palette, CP437 font, text and graphics primitives)
 - [x] Game engine: rules, state and events (`src/game`), keyboard, timers and PC speaker sound (`src/runtime`)
-- [ ] Bridge screens and menus (playable game)
+- [x] Bridge screens and menus: navigation, shields, tactical (phasers, torpedoes, course computer), engineering, scans, status and orders (playable)
+- [ ] Library computer help pages, intro, hall of fame and credits
 - [x] Graphics converted from the original CGA screens (`npm run build:gfx`)
 - [ ] Sound
 
@@ -21,7 +22,30 @@ npm install
 npm run dev
 ```
 
-Then open the address Vite prints (usually http://localhost:5173). Use the left and right arrow keys to switch between the screen test and the converted images; press S to play the intro theme.
+Then open the address Vite prints (usually http://localhost:5173).
+
+| Address | Opens |
+| --- | --- |
+| `/` | The game |
+| `/?seed=33` | The game with a fixed galaxy and dice, to replay or share a game |
+| `/?demo` | Screen test and image gallery (arrow keys; S plays the intro theme) |
+
+## Playing
+
+The game is controlled with the function keys F1-F10, as in the original. The bar under the
+bridge shows what each key does; clicking a label works too (handy on laptops). Inside the
+panels:
+
+- **Navigation:** course 1-8 (1 = right, 3 = up, 5 = left, 7 = down), distance 1-9, then
+  W(arp) or I(mpulse); choose the warp factor with the up/down arrows and press Enter.
+- **Shields:** up/down arrows move 200 units, 8/2 move 2000; Enter confirms.
+- **Tactical:** phasers are powered up with the left/right arrows; torpedo courses are two
+  digits (whole and tenths, e.g. 2 then 7 for 2.7). The C.G.C. shows the course to every
+  Romulan.
+- **Engineering:** BOOST repairs a system for 500 energy, DIVERT takes energy from a working
+  system; at a starbase, REPAIR fixes everything.
+
+The Romulans attack on a timer while you sit at a menu, just like in the original.
 
 | Script | What it does |
 | --- | --- |
@@ -41,6 +65,7 @@ src/
   screen/      VGA screen layer: VgaScreen (pixels + drawing), CanvasPresenter (canvas output)
   demo/        Screen test and image gallery
   game/        Game rules and state, independent of the screen
+  ui/          Bridge, panels, menus and the event-to-message presenter
   runtime/     Keyboard, timers and sound (GW-BASIC INKEY$, ON TIMER, SOUND, PLAY)
 docs/          Porting notes
 tests/         Vitest unit tests

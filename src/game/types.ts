@@ -139,7 +139,10 @@ export type GameEvent =
   | { type: "hullBreach" }
   | { type: "timePasses"; stardate: number }
   | { type: "reserveExhausted" }
+  /** LaForge: total energy under 1000. `shieldsPercent` is set when most of it is in the shields. */
   | { type: "lowEnergy"; critical: boolean; shieldsPercent: number | null }
+  /** Computer: reserve under 10% while shield control is damaged. */
+  | { type: "reserveLowShieldControlDamaged" }
   | { type: "insufficientEnergy"; rerouted: boolean }
   | { type: "deadlineNear"; stardatesLeft: number }
   | { type: "starbaseRepaired" }

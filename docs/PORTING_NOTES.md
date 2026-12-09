@@ -9,10 +9,11 @@ quirks of the original were kept on purpose.
 | --- | --- |
 | `002.BAS` (setup) | `src/game/galaxy.ts` → `createGameState()` |
 | `001.BAS` game rules | `src/game/engine.ts` → class `Game` |
-| `001.BAS` screens, menus, messages | UI layer (next milestone) |
+| `001.BAS` screens, menus, messages | `src/ui/session.ts` (flow, messages), `src/ui/panels.ts` (panel text), `src/ui/bridge.ts` (viewer, map, lights) |
+| `003.BAS` status and orders | `src/ui/session.ts` (`missionStatus`, `orders`, `incomingMessage`) |
 | `KEY n` / `ON KEY(n)` / `INKEY$` | `src/runtime/keyboard.ts` |
 | `ON TIMER(n)` / `TIMER ON/STOP` | `Game.timer` + `src/runtime/clock.ts` (`Countdown`) |
-| `SOUND` / `PLAY` / `BEEP` | `src/runtime/sound.ts` |
+| `SOUND` / `PLAY` / `BEEP` | `src/runtime/sound.ts`, effects in `src/ui/sfx.ts` |
 | Variables (`E`, `S`, `K3`, `G()`...) | `GameState` in `src/game/types.ts` (original names in comments) |
 
 The original mixes rules and screen output on every line, jumping with `GOTO`
@@ -27,6 +28,13 @@ internally and the rest of the action is skipped, as in the original.
 
 All randomness goes through an `Rng` (`src/game/rng.ts`); `next()` is `RND(1)`
 and `last()` is `RND(0)`.
+
+### Screen coordinates
+
+The original drew on a 640x200 CGA screen with 80x25 text. The converted pictures are
+640x400, so every original pixel `y` becomes `2y` (`Y()` and `cgaFill()` in
+`src/ui/bridge.ts`), and text row *n* is still text row *n*. The function key bar sits
+in row 26, under the picture.
 
 ## Fixes
 
