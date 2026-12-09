@@ -208,6 +208,12 @@ export class Speaker {
     return waitSeconds(t - ctx.currentTime);
   }
 
+  /** Turn sound on or off. Turning it off also stops what is playing. */
+  setMuted(muted: boolean): void {
+    this.muted = muted;
+    if (muted) this.stop();
+  }
+
   /** Stop everything that is playing or queued. */
   stop(): void {
     for (const osc of this.sources) {

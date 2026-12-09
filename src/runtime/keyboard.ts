@@ -36,6 +36,7 @@ export class DomKeySource implements KeySource {
   listen(listener: (key: Key) => void): () => void {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.ctrlKey || event.metaKey || event.altKey) return; // leave browser shortcuts alone
+      if (belongsToControl(event.target, event.key)) return; // a key for the toolbar, not the game
       const key = toKey(event.key);
       if (!key) return;
       if (key.fn !== null || key.name.startsWith("Arrow") || key.name === "Tab" || key.name === " " || key.name === "Backspace") {
@@ -115,6 +116,18 @@ export class Keyboard {
     this.stop();
     this.waiters.length = 0;
   }
+}
+
+/**
+ * Keys meant for a page control rather than the game: anything typed into a
+ * text field or list, and Enter/Space on a focused button or link (which
+ * would click it).
+ */
+export function belongsToControl(target: EventTarget | null, key: string): boolean {
+  const tag = (target as { tagName?: string } | null)?.tagName?.toUpperCase();
+  if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return true;
+  if (tag === "BUTTON" || tag === "A") return key === "Enter" || key === " ";
+  return false;
 }
 
 export function abortError(): Error {

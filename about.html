@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>About - Star Trek: TNG - The Romulan Encroachment</title>
+    <link rel="stylesheet" href="/src/about.css" />
+  </head>
+  <body>
+    <header class="toolbar">
+      <span class="toolbar-title">STAR TREK: TNG <span class="dim">- ABOUT</span></span>
+      <nav class="toolbar-buttons">
+        <a href="./" class="button">&#9664; BACK TO THE BRIDGE</a>
+      </nav>
+    </header>
+
+    <main class="page">
+      <figure class="hero">
+        <img src="gfx/viewer-a.png" alt="Admiral Hamilton on the main viewer, from the original game" width="640" height="192" />
+      </figure>
+
+      <h1>The Romulan Encroachment</h1>
+      <p class="lead">
+        A browser port of <strong>STAR TREK: The Next Generation in "The Romulan Encroachment"</strong>, a GW-BASIC game
+        written between 1993 and 1995 by <strong>Jack L. Hamilton</strong>.
+      </p>
+
+      <section>
+        <h2>&#9632; The game</h2>
+        <p>
+          Romulan warbirds have crossed into Federation space. As captain of the Enterprise-D you have until a
+          deadline stardate to find and destroy every one of them before they reach Starfleet headquarters.
+        </p>
+        <p>
+          The galaxy is a grid of 8&times;8 quadrants, and every quadrant is a grid of 8&times;8 sectors. You warp
+          between quadrants, scan ahead with the long range sensors, split your energy between shields and reserve,
+          and fight with phasers and photon torpedoes. Starbases refuel and repair the ship when you dock next to
+          them. The Romulans do not wait for you: while you think, they move, cloak, decloak and fire.
+        </p>
+        <h3>Controls</h3>
+        <dl class="keys">
+          <dt>F1&ndash;F10</dt>
+          <dd>The menu keys shown under the bridge. Clicking a label works too.</dd>
+          <dt>Navigation</dt>
+          <dd>Course 1&ndash;8 (1 right, 3 up, 5 left, 7 down), distance 1&ndash;9, then <kbd>W</kbd>arp or <kbd>I</kbd>mpulse. Warp factor with <kbd>&uarr;</kbd><kbd>&darr;</kbd>, confirm with <kbd>Enter</kbd>.</dd>
+          <dt>Shields</dt>
+          <dd><kbd>&uarr;</kbd><kbd>&darr;</kbd> move 200 units, <kbd>8</kbd>/<kbd>2</kbd> move 2000, <kbd>Enter</kbd> confirms.</dd>
+          <dt>Phasers</dt>
+          <dd>Power up with <kbd>&larr;</kbd><kbd>&rarr;</kbd>, fire with <kbd>Enter</kbd>.</dd>
+          <dt>Torpedoes</dt>
+          <dd>Two digits: the course and its tenths (2, 7 = course 2.7). The C.G.C. shows the course to every Romulan.</dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2>&#9632; A short history</h2>
+        <ol class="timeline">
+          <li>
+            <span class="year">1971</span>
+            <span class="what"><strong>Mike Mayfield</strong>, a high-school student in California, writes <em>Star Trek</em> in BASIC on an SDS Sigma 7 mainframe. It is played on a teleprinter.</span>
+          </li>
+          <li>
+            <span class="year">1972</span>
+            <span class="what">Mayfield rewrites it for the HP 2000C minicomputer, and the game spreads through Hewlett-Packard's program library.</span>
+          </li>
+          <li>
+            <span class="year">1973</span>
+            <span class="what"><strong>David H. Ahl</strong> and Mary Cole port it to BASIC-PLUS. It appears as <em>SPACWR</em> in Ahl's book <em>101 BASIC Computer Games</em>.</span>
+          </li>
+          <li>
+            <span class="year">1974</span>
+            <span class="what"><strong>Bob Leedom</strong> at Westinghouse expands the game on a Data General Nova 800 and calls it <em>Super Star Trek</em>.</span>
+          </li>
+          <li>
+            <span class="year">1978</span>
+            <span class="what">Ahl publishes <em>Super Star Trek</em> in Microsoft BASIC in <em>BASIC Computer Games: Microcomputer Edition</em> (Creative Computing), page 157. The Microsoft 8K BASIC conversion is credited to John Borders.</span>
+          </li>
+          <li>
+            <span class="year">1993&ndash;95</span>
+            <span class="what">
+              <strong>Jack L. Hamilton</strong>, aged 15 in Southern California, finds Ahl's book in a thrift store and turns
+              <em>Super Star Trek</em> into a <em>Next Generation</em> game in GW-BASIC: hand-drawn CGA graphics of the bridge,
+              Ten Forward and Deep Space 9, a function-key interface, reports from the crew, sound, Romulans instead of Klingons,
+              and a hall of fame. He finished it in November 1995 and taught himself to program while making it.
+            </span>
+          </li>
+          <li>
+            <span class="year">2026</span>
+            <span class="what">This port brings Jack's version to the browser in TypeScript. His CGA screens are converted to 16 VGA colours; the rules, the texts and the crew are his.</span>
+          </li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>&#9632; Credits</h2>
+        <ul class="credits">
+          <li>
+            <strong>Original game, graphics and design:</strong> Jack L. Hamilton &mdash;
+            <a href="https://github.com/jacklh9/StarTrek_BASIC">github.com/jacklh9/StarTrek_BASIC</a>
+            (videos: <a href="https://www.youtube.com/watch?v=ylMEzmm_QPY">game play</a>,
+            <a href="https://www.youtube.com/watch?v=MVHS624f544">credits and screenshots</a>)
+          </li>
+          <li><strong>Star Trek (1971):</strong> Mike Mayfield</li>
+          <li><strong>Super Star Trek (1974):</strong> Bob Leedom, published by David H. Ahl / Creative Computing</li>
+          <li>
+            <strong>Font:</strong> IBM VGA 8&times;16 from <a href="https://int10h.org/oldschool-pc-fonts/">The Ultimate Oldschool PC Font Pack</a> by VileR
+            (CC BY-SA 4.0), via <a href="https://github.com/susam/pcface">PC Face</a> by Susam Pal
+          </li>
+        </ul>
+        <p class="note">
+          Jack released his game as free, public domain software, "FREE and NOT for sale". This port is free and
+          non-commercial in the same spirit. Star Trek and Star Trek: The Next Generation are trademarks of their
+          respective owners; this is a fan project with no connection to them.
+        </p>
+      </section>
+
+      <p class="back"><a href="./" class="button">&#9664; BACK TO THE BRIDGE</a></p>
+    </main>
+  </body>
+</html>

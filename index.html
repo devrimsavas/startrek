@@ -4,12 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
-    <title>Star Trek BASIC</title>
+    <title>Star Trek: TNG - The Romulan Encroachment</title>
   </head>
   <body>
-    <div id="display">
-      <canvas id="screen" tabindex="0"></canvas>
-    </div>
+    <header class="toolbar">
+      <span class="toolbar-title">STAR TREK: TNG <span class="dim">- THE ROMULAN ENCROACHMENT</span></span>
+      <nav class="toolbar-buttons">
+        <button type="button" id="btn-sound" title="Sound on/off">SOUND: ON</button>
+        <button type="button" id="btn-zoom" title="Screen size">ZOOM: FIT</button>
+        <button type="button" id="btn-crt" title="CRT monitor effect on/off">CRT: ON</button>
+        <a href="about.html" class="button">ABOUT</a>
+      </nav>
+    </header>
+    <main id="display">
+      <div id="frame" class="crt-frame">
+        <canvas id="screen" tabindex="0"></canvas>
+      </div>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

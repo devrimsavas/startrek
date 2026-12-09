@@ -1,21 +1,165 @@
+:root {
+  /* VGA palette */
+  --vga-black: #000000;
+  --vga-blue: #0000aa;
+  --vga-cyan: #00aaaa;
+  --vga-gray: #aaaaaa;
+  --vga-dark-gray: #555555;
+  --vga-light-cyan: #55ffff;
+  --vga-yellow: #ffff55;
+  --vga-white: #ffffff;
+  --toolbar-height: 36px;
+  --mono: "Lucida Console", "Consolas", "Courier New", monospace;
+}
+
 html,
 body {
   margin: 0;
   height: 100%;
-  background: #000;
+  background: var(--vga-black);
+  color: var(--vga-gray);
+  font-family: var(--mono);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
 }
 
-#display {
-  width: 100vw;
-  height: 100vh;
+/* ------------------------------------------------------------- toolbar */
+
+.toolbar {
+  flex: 0 0 var(--toolbar-height);
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 12px;
+  background: var(--vga-blue);
+  border-bottom: 2px solid var(--vga-cyan);
+  color: var(--vga-yellow);
+  font-size: 14px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.toolbar-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toolbar-title .dim {
+  color: var(--vga-light-cyan);
+}
+
+.toolbar-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.toolbar button,
+.toolbar .button {
+  font: inherit;
+  font-size: 13px;
+  padding: 3px 10px;
+  color: var(--vga-black);
+  background: var(--vga-cyan);
+  border: 2px solid var(--vga-light-cyan);
+  border-right-color: var(--vga-dark-gray);
+  border-bottom-color: var(--vga-dark-gray);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.toolbar button:hover,
+.toolbar .button:hover {
+  background: var(--vga-light-cyan);
+}
+
+.toolbar button:focus-visible,
+.toolbar .button:focus-visible {
+  outline: 2px solid var(--vga-yellow);
+}
+
+.toolbar button.off {
+  background: var(--vga-dark-gray);
+  color: var(--vga-gray);
+}
+
+@media (max-width: 700px) {
+  .toolbar-title .dim {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------- game display */
+
+#display {
+  flex: 1 1 auto;
+  display: flex;
+  overflow: auto;
+  min-height: 0;
+}
+
+/* margin: auto centres the screen but still lets a large zoom scroll from the top-left. */
+.crt-frame {
+  position: relative;
+  margin: auto;
+  line-height: 0;
 }
 
 #screen {
   display: block;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+}
+
+#screen:focus {
+  outline: none;
+}
+
+/* ---------------------------------------------------------- CRT effect */
+
+.crt-frame.crt {
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 3px #111,
+    0 0 40px rgba(85, 255, 255, 0.12);
+}
+
+.crt-frame.crt #screen {
+  filter: brightness(1.15) contrast(1.08) saturate(1.2);
+}
+
+/* Scanlines (one dark line per pair of VGA lines) and a darker edge. */
+.crt-frame.crt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.45) 100%),
+    linear-gradient(rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.3) 50%);
+  background-size:
+    100% 100%,
+    100% calc(100% / 240);
+  animation: crt-flicker 6s infinite;
+}
+
+@keyframes crt-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.93;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt-frame.crt::after {
+    animation: none;
+  }
 }

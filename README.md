@@ -29,6 +29,11 @@ Then open the address Vite prints (usually http://localhost:5173).
 | `/` | The game |
 | `/?seed=33` | The game with a fixed galaxy and dice, to replay or share a game |
 | `/?demo` | Screen test and image gallery (arrow keys; S plays the intro theme) |
+| `/about.html` | About the game: how to play, its history from 1971 to today, and credits |
+
+The toolbar above the screen turns the sound on and off, changes the zoom (FIT fills the
+window; 1x, 2x and 3x keep every pixel even) and switches the CRT monitor effect. The
+settings are remembered in the browser.
 
 ## Playing
 
@@ -64,6 +69,7 @@ src/
   assets/      Image loader and the generated image list
   screen/      VGA screen layer: VgaScreen (pixels + drawing), CanvasPresenter (canvas output)
   demo/        Screen test and image gallery
+  settings.ts  Toolbar settings (sound, zoom, CRT), kept in localStorage
   game/        Game rules and state, independent of the screen
   ui/          Bridge, panels, menus and the event-to-message presenter
   runtime/     Keyboard, timers and sound (GW-BASIC INKEY$, ON TIMER, SOUND, PLAY)

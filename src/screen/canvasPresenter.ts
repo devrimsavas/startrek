@@ -13,10 +13,17 @@ export class CanvasPresenter {
   private lastVersion = -1;
   private frameId = 0;
   private readonly resizeObserver: ResizeObserver;
+  private readonly container: HTMLElement;
+  private zoomMode: number | "fit" = "fit";
 
+  /**
+   * @param container the element whose size the canvas fits into
+   *   (defaults to the canvas's parent element)
+   */
   constructor(
     private readonly screen: VgaScreen,
     private readonly canvas: HTMLCanvasElement,
+    container?: HTMLElement,
   ) {
     canvas.width = VgaScreen.WIDTH;
     canvas.height = VgaScreen.HEIGHT;
@@ -26,10 +33,16 @@ export class CanvasPresenter {
     this.image = ctx.createImageData(VgaScreen.WIDTH, VgaScreen.HEIGHT);
     this.rgba = new Uint32Array(this.image.data.buffer);
 
-    const container = canvas.parentElement ?? document.body;
-    this.resizeObserver = new ResizeObserver(() => this.fitTo(container));
-    this.resizeObserver.observe(container);
-    this.fitTo(container);
+    this.container = container ?? canvas.parentElement ?? document.body;
+    this.resizeObserver = new ResizeObserver(() => this.fit());
+    this.resizeObserver.observe(this.container);
+    this.fit();
+  }
+
+  /** "fit": largest size that fits the container; a number: that many screen pixels per VGA pixel. */
+  setZoom(zoom: number | "fit"): void {
+    this.zoomMode = zoom;
+    this.fit();
   }
 
   /** Start redrawing on every animation frame. */
@@ -74,10 +87,15 @@ export class CanvasPresenter {
     this.ctx.putImageData(this.image, 0, 0);
   }
 
-  /** Use the largest whole-number scale that fits; shrink smoothly only if the window is smaller than 640x480. */
-  private fitTo(container: HTMLElement): void {
+  /**
+   * Fit mode fills the container (any scale, keeping the 4:3 shape). A fixed
+   * zoom gives perfectly even pixels and may be larger than the container
+   * (it scrolls).
+   */
+  private fit(): void {
+    const container = this.container;
     const fit = Math.min(container.clientWidth / VgaScreen.WIDTH, container.clientHeight / VgaScreen.HEIGHT);
-    const scale = fit >= 1 ? Math.floor(fit) : Math.max(fit, 0.25);
+    const scale = this.zoomMode !== "fit" ? this.zoomMode : Math.max(fit * 0.98, 0.25);
     this.canvas.style.width = `${VgaScreen.WIDTH * scale}px`;
     this.canvas.style.height = `${VgaScreen.HEIGHT * scale}px`;
   }

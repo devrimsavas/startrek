@@ -163,3 +163,17 @@ describe("sound", () => {
     expect(state.tempo).toBe(200);
   });
 });
+
+import { belongsToControl } from "../../src/runtime/keyboard";
+
+describe("keys on page controls", () => {
+  it("leaves Enter and Space on buttons to the button, other keys to the game", () => {
+    const button = { tagName: "BUTTON" } as unknown as EventTarget;
+    expect(belongsToControl(button, "Enter")).toBe(true);
+    expect(belongsToControl(button, " ")).toBe(true);
+    expect(belongsToControl(button, "F1")).toBe(false);
+    expect(belongsToControl({ tagName: "INPUT" } as unknown as EventTarget, "a")).toBe(true);
+    expect(belongsToControl({ tagName: "CANVAS" } as unknown as EventTarget, "Enter")).toBe(false);
+    expect(belongsToControl(null, "Enter")).toBe(false);
+  });
+});
