@@ -7,7 +7,8 @@ The port is written in TypeScript and draws on an HTML canvas that behaves like 
 ## Status
 
 - [x] Retro VGA screen layer (palette, CP437 font, text and graphics primitives)
-- [ ] Game logic
+- [x] Game engine: rules, state and events (`src/game`), keyboard, timers and PC speaker sound (`src/runtime`)
+- [ ] Bridge screens and menus (playable game)
 - [x] Graphics converted from the original CGA screens (`npm run build:gfx`)
 - [ ] Sound
 
@@ -20,7 +21,7 @@ npm install
 npm run dev
 ```
 
-Then open the address Vite prints (usually http://localhost:5173). Use the left and right arrow keys to switch between the screen test and the converted images.
+Then open the address Vite prints (usually http://localhost:5173). Use the left and right arrow keys to switch between the screen test and the converted images; press S to play the intro theme.
 
 | Script | What it does |
 | --- | --- |
@@ -39,6 +40,9 @@ src/
   assets/      Image loader and the generated image list
   screen/      VGA screen layer: VgaScreen (pixels + drawing), CanvasPresenter (canvas output)
   demo/        Screen test and image gallery
+  game/        Game rules and state, independent of the screen
+  runtime/     Keyboard, timers and sound (GW-BASIC INKEY$, ON TIMER, SOUND, PLAY)
+docs/          Porting notes
 tests/         Vitest unit tests
 tools/         Build scripts (font generator, graphics converter)
 ```
@@ -73,6 +77,10 @@ To change the colors, edit `tools/gfx-config.mjs` and run `npm run build:gfx`.
 | `PAINT (x,y),fill,border` | `paint(x, y, fill, border)` |
 | `GET (x1,y1)-(x2,y2),A` / `PUT (x,y),A,mode` | `getImage(...)` / `putImage(x, y, sprite, mode)` |
 | `PALETTE n, color` | `setPaletteColor(n, rgb)` |
+
+## Porting notes
+
+See [docs/PORTING_NOTES.md](docs/PORTING_NOTES.md) for how the BASIC code maps to the TypeScript code, the bugs that were fixed, and the original quirks that were kept.
 
 ## Credits
 
