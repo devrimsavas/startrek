@@ -1,1 +1,66 @@
-#star trek 
+# star trek
+
+A browser port of [StarTrek_BASIC](https://github.com/jacklh9/StarTrek_BASIC), a GW-BASIC game from 1993–95 by Jack Hamilton, itself based on *Super Star Trek* from David H. Ahl's *Basic Computer Games* (Creative Computing).
+
+The port is written in TypeScript and draws on an HTML canvas that behaves like a 640x480, 16-color VGA screen.
+
+## Status
+
+- [x] Retro VGA screen layer (palette, CP437 font, text and graphics primitives)
+- [ ] Game logic
+- [ ] Graphics converted from the original CGA screens
+- [ ] Sound
+
+## Running
+
+Requires Node.js 20 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Then open the address Vite prints (usually http://localhost:5173).
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm test` | Run the unit tests |
+| `npm run build` | Type-check and build to `dist/` |
+| `npm run build:font` | Regenerate `src/screen/font8x16.ts` from the `pcface` package |
+
+## Project layout
+
+```
+src/
+  screen/      VGA screen layer: VgaScreen (pixels + drawing), CanvasPresenter (canvas output)
+  demo/        Test screen for the VGA layer
+tests/         Vitest unit tests
+tools/         Build scripts (font generator)
+```
+
+## The VGA screen
+
+`VgaScreen` mirrors the GW-BASIC statements the original game uses, so the port can follow the original code closely:
+
+| GW-BASIC | VgaScreen |
+| --- | --- |
+| `CLS` | `cls()` |
+| `COLOR fg, bg` | `color(fg, bg)` |
+| `LOCATE row, col` | `locate(row, col)` (1-based, like BASIC) |
+| `PRINT "TEXT";` / `PRINT "TEXT"` | `print("TEXT")` / `println("TEXT")` |
+| `CHR$(n)` | `chr(n)` |
+| `PSET (x,y),c` / `POINT(x,y)` | `pset(x, y, c)` / `point(x, y)` |
+| `LINE (x1,y1)-(x2,y2),c[,B[F]]` | `line(...)`, `box(...)`, `fillBox(...)` |
+| `CIRCLE (x,y),r,c,,,aspect` | `circle(x, y, r, c, aspect)` |
+| `PAINT (x,y),fill,border` | `paint(x, y, fill, border)` |
+| `GET (x1,y1)-(x2,y2),A` / `PUT (x,y),A,mode` | `getImage(...)` / `putImage(x, y, sprite, mode)` |
+| `PALETTE n, color` | `setPaletteColor(n, rgb)` |
+
+## Credits
+
+- Original game and graphics: Jack Hamilton ([jacklh9/StarTrek_BASIC](https://github.com/jacklh9/StarTrek_BASIC))
+- *Super Star Trek*: David H. Ahl, *Basic Computer Games*, Creative Computing
+- Font: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+
+Star Trek and related names are trademarks of their respective owners. This is a non-commercial fan project.
