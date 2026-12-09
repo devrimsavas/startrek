@@ -45,6 +45,7 @@ describe("random play", () => {
         else if (action === 7) game.setShields(roll(game.shieldSplit().shields + game.shieldSplit().reserve + 1));
         else if (game.timer) game.timerFired(game.timer.kind);
 
+        if (game.isOver) break; // the state after the final blow does not matter
         const problem = checkInvariants(game.state);
         if (problem) throw new Error(`seed ${seed}, turn ${turn}: ${problem}`);
       }

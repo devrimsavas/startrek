@@ -10,7 +10,7 @@ import {
   TORPEDO_ENERGY,
   type SystemId,
 } from "./constants";
-import { adjustFractionalCourse, computeCourse, courseStep, distance, torpedoCourse } from "./course";
+import { computeCourse, courseStep, distance } from "./course";
 import {
   cellAt,
   createGameState,
@@ -123,8 +123,9 @@ export class Game {
     return this.run(() => {
       const s = this.state;
       if (s.torpedoes <= 0) return;
-      let course = torpedoCourse(whole, tenths);
-      if (course >= 9) course = int(this.rng.next() * 7 + 1);
+      // Fix: the original flew courses with tenths of 5 or more one course too low.
+      let course = int(whole) + int(tenths) / 10;
+      if (course < 1 || course >= 9) course = int(this.rng.next() * 7 + 1);
       s.energy -= TORPEDO_ENERGY;
       s.torpedoes -= 1;
       this.emit({ type: "torpedoLaunched" });
@@ -207,8 +208,9 @@ export class Game {
       const estimate = this.repairEstimate();
       if (estimate === null || !s.docked) return;
       for (let i = 0; i < 8; i++) if (s.damage[i]! < 0) s.damage[i] = 0;
-      // Faithful to the original: this can move the stardate back by up to 1.
-      s.stardate += estimate + int(this.rng.next() * 10) / 10 - 1;
+      // Fix: the original subtracted 1 here, so a repair could move the stardate back.
+      // The repair takes the estimate plus up to 0.9 extra (LaForge's warning).
+      s.stardate += estimate + int(this.rng.next() * 10) / 10;
       this.emit({ type: "starbaseRepaired" });
       this.idleTick();
     });
@@ -225,10 +227,9 @@ export class Game {
         s.energy = MAX_ENERGY;
         s.shields = 0;
       }
-      if (s.energy + s.shields > MAX_ENERGY) {
-        s.shields = 9000;
-        s.energy = 1000;
-      }
+      // Fix: the original set shields 9000 / reserve 1000 here, whatever the split was.
+      if (s.shields > MAX_ENERGY) s.shields = MAX_ENERGY;
+      if (s.energy + s.shields > MAX_ENERGY) s.energy = MAX_ENERGY - s.shields;
       if (s.energy < 0) this.maneuverEnergy();
       if (s.shields < 0) s.shields = 0;
       if (s.energy + s.shields < 1000) this.lowEnergyWarning();
@@ -471,12 +472,23 @@ export class Game {
         col = int(col - dCol);
         s.sector = { row, col };
         this.emit({ type: "navigationBlocked", obstacle: obstacleName(cell), sector: { row, col } });
+        if (warpDistance >= 1) this.chargeWarp((i - 1) / 8, velocity);
         this.arriveInSector();
         return;
       }
     }
     s.sector = { row: int(row), col: int(col) };
     this.arriveInSector();
+  }
+
+  /**
+   * Time and energy of a warp trip (line 1240): distance / velocity stardates
+   * and 10 * velocity * distance energy, distance in quadrants.
+   */
+  private chargeWarp(quadrants: number, velocity: number): void {
+    const s = this.state;
+    s.stardate += quadrants / velocity;
+    s.energy = int(s.energy - int(10 * (velocity * quadrants)));
   }
 
   /** Lines 2360-2400: the ship stops inside the current quadrant. */
@@ -532,6 +544,7 @@ export class Game {
     if (qRow === oldQuadrant.row && qCol === oldQuadrant.col) {
       // Stopped at the edge of the same quadrant; the old cell may be taken.
       if (cellAt(s, sRow, sCol) !== "empty") s.sector = randomEmptySector(s, this.rng);
+      if (warpDistance >= 1) this.chargeWarp(warpDistance, velocity);
       this.arriveInSector();
       return;
     }
@@ -540,8 +553,7 @@ export class Game {
     this.maneuverEnergy();
     const destination = quadrantName(qRow, qCol);
     this.emit({ type: "warpEngaged", impulse: warpDistance < 1, velocity, destination });
-    s.stardate += warpDistance / velocity;
-    s.energy = int(s.energy - int(10 * (velocity * warpDistance)));
+    this.chargeWarp(warpDistance, velocity);
     this.emit({ type: "enteredQuadrant", quadrant: destination });
     this.enterNewQuadrant();
   }
@@ -583,9 +595,9 @@ export class Game {
     }
 
     this.emit({ type: "phasersFired", targets: s.enemiesHere });
-    // Line 8640 checks shield control (D(7)), not phaser control. Line 8650
-    // then jumps to 2780, skipping 2770's energy deduction and computer check.
-    if (s.damage[System.ShieldControl - 1]! < 0) power *= this.rng.next();
+    // Fix: the original weakened the shot when shield control (D(7)) was
+    // damaged; damaged phaser control is what should do that.
+    if (s.damage[System.PhaserControl - 1]! < 0) power *= this.rng.next();
 
     for (let i = 0; i < 3; i++) {
       const enemy = s.enemies[i]!;
@@ -675,9 +687,9 @@ export class Game {
     const c = roundCoord(col);
 
     if (int(this.rng.next() * 9) < 5) {
-      // The original only finds the ship when the torpedo is exactly on its
-      // sector (whole-number course); otherwise it is destroyed outright.
-      const index = s.enemies.findIndex((e) => e.energy > 0 && e.row === row && e.col === col);
+      // Fix: the original compared the torpedo's exact position, so with a
+      // fractional course the enemy was always destroyed outright.
+      const index = s.enemies.findIndex((e) => e.energy > 0 && e.row === r && e.col === c);
       if (index >= 0) {
         const enemy = s.enemies[index]!;
         enemy.energy = int(enemy.energy / int(this.rng.next() * 3 + 2));
@@ -754,10 +766,13 @@ export class Game {
     if (s.condition === "docked") s.condition = s.enemiesHere > 0 ? "red" : "green";
     s.docked = false;
 
-    const relieved = !(s.starbasesLeft > 0 || s.enemiesLeft > s.stardate - s.startStardate - s.missionLength);
+    // Fix: the original condition (K9 > ST-T0-T9) was always true, so this
+    // ending never happened. Destroying the last starbase yourself ends it.
+    const byPlayer = weapon === "playerTorpedo" || weapon === "playerPhaser";
+    const relieved = byPlayer && s.starbasesLeft <= 0;
     this.emit({
       type: "starbaseDestroyed",
-      byPlayer: weapon === "playerTorpedo",
+      byPlayer,
       relieved,
       notifyStarfleet: !relieved && s.enemiesHere > 0,
     });
@@ -793,8 +808,12 @@ export class Game {
       this.idleTick();
       return "continue";
     }
-    const shooter = int(this.rng.next() * (s.enemiesHere - 1) + 1) - 1;
-    const enemy = s.enemies[shooter];
+    // Fix: the original picked INT(RND*(K3-1)+1), so with 2 or 3 ships the last
+    // one never fired. Any living ship can fire now.
+    const living = livingEnemies(s);
+    const pick = living[int(this.rng.next() * living.length)];
+    const shooter = pick ? pick.index : -1;
+    const enemy = pick?.enemy;
     if (!enemy || enemy.energy < 100) {
       if (s.enemies.every((e) => e.energy < 100)) this.timerRequest = { kind: "enemyMove", seconds: 45 };
       return "continue";
@@ -810,8 +829,9 @@ export class Game {
     if (odds < 3) course -= this.rng.last() * 0.1 + 0.1;
     this.emit({ type: "enemyTorpedoFired" });
 
-    course = adjustFractionalCourse(course);
-    if (course >= 9 || course <= 0) course = int(this.rng.next() * 7 + 1);
+    // Courses wrap around: 0.9 is the same direction as 8.9.
+    if (course < 1) course += 8;
+    if (course >= 9) course -= 8;
     this.trackTorpedo(from, course, "enemyTorpedo", shooter);
     return "interrupted";
   }

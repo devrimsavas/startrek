@@ -2,37 +2,20 @@ import { COURSE_VECTORS } from "./constants";
 import type { Coord } from "./types";
 
 /**
- * Step vector for a (possibly fractional) course, 0 <= course < 9.
+ * Step vector for a (possibly fractional) course, 1 <= course < 9.
  * Interpolates between the two neighbouring directions like the original:
  * X1 = C(C1,1) + (C(C1+1,1) - C(C1,1)) * (C1 - INT(C1)).
  */
 export function courseStep(course: number): { dRow: number; dCol: number } {
   const whole = Math.floor(course);
   const frac = course - whole;
-  // C(0) is an unset array element (0,0) in the original; torpedo course 1.5-1.9 becomes 0.5-0.9.
-  const a = whole === 0 ? ([0, 0] as const) : COURSE_VECTORS[whole - 1];
+  const a = COURSE_VECTORS[whole - 1];
   const b = COURSE_VECTORS[whole];
   if (!a || !b) throw new RangeError(`Course out of range: ${course}`);
   return {
     dRow: a[0] + (b[0] - a[0]) * frac,
     dCol: a[1] + (b[1] - a[1]) * frac,
   };
-}
-
-/**
- * The course correction applied to torpedo courses in the original
- * (lines 2950 and 10820): when the decimal part is .5 or more, the whole
- * part drops by one. A course of 3.7 is flown as 2.7.
- */
-export function torpedoCourse(whole: number, tenths: number): number {
-  let course = whole;
-  if (tenths >= 5) course -= 1;
-  return course + tenths / 10;
-}
-
-/** Same correction for a course that is already a decimal number (Romulan torpedoes). */
-export function adjustFractionalCourse(course: number): number {
-  return course - Math.floor(course) >= 0.5 ? course - 1 : course;
 }
 
 /**

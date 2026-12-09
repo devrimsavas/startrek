@@ -123,6 +123,16 @@ describe("navigation", () => {
     expect(game.state.sector.col).toBe(1);
   });
 
+  it("charges time and energy for a warp trip stopped inside the quadrant", () => {
+    const { game } = gameWithQuadrant(["........", "........", "........", "E...*...", "........", "........", "........", "........"]);
+    const stardate = game.state.stardate;
+    game.navigate(1, 1, { kind: "warp", factor: 2 });
+    expect(game.state.sector).toEqual({ row: 4, col: 4 });
+    // 3 sectors = 3/8 quadrant at warp 2
+    expect(game.state.stardate).toBeCloseTo(stardate + 3 / 8 / 2, 10);
+    expect(game.state.energy).toBe(4000 - Math.floor(10 * 2 * (3 / 8)));
+  });
+
   it("allows only impulse when the warp engines are damaged", () => {
     const { game } = gameWithQuadrant(empty);
     game.state.damage[0] = -2;
@@ -216,12 +226,34 @@ describe("photon torpedoes", () => {
     expect(find(game.fireTorpedo(1, 0), "torpedoHitStar")?.sector).toEqual({ row: 4, col: 4 });
   });
 
-  it("applies the original course quirk: x.5 and above fly one course lower", () => {
+  it("flies fractional courses as entered", () => {
     const { game } = gameWithQuadrant(["........", "........", "........", "E.......", "........", "........", "........", "........"]);
-    // 2.5 is flown as 1.5: halfway between right (1) and up-right (2).
-    const events = game.fireTorpedo(2, 5);
-    const first = find(events, "torpedoPosition");
-    expect(first?.position).toEqual({ row: 4, col: 2 });
+    // 2.5 is halfway between up-right (2) and up (3): one row up, half a column right.
+    const first = find(game.fireTorpedo(2, 5), "torpedoPosition");
+    expect(first?.position).toEqual({ row: 3, col: 2 });
+  });
+
+  it("hits the target on the course the C.G.C. gives", () => {
+    const { game, rng } = gameWithQuadrant(
+      ["....K...", "........", "........", "...E....", "........", "........", "........", "........"],
+      { enemyEnergy: [9000] },
+    );
+    const { course } = game.courseToEnemies()[0]!; // 1 right, 3 up: 2.67
+    const whole = Math.floor(course);
+    const tenths = Math.round((course - whole) * 10);
+    (rng as QueueRng).push(0.9); // destroyed outright
+    expect(find(game.fireTorpedo(whole, tenths), "enemyDestroyed")).toBeDefined();
+  });
+
+  it("critical damage is possible with a fractional course too", () => {
+    const { game, rng } = gameWithQuadrant(
+      ["....K...", "........", "........", "...E....", "........", "........", "........", "........"],
+      { enemyEnergy: [9000] },
+    );
+    (rng as QueueRng).push(0.1, 0.0, 0.45); // not outright; divide by INT(0*3+2)=2; response: move
+    const events = game.fireTorpedo(2, 7);
+    expect(find(events, "enemyCriticalDamage")).toBeDefined();
+    expect(game.state.enemies[0]!.energy).toBe(4500);
   });
 
   it("damages a friendly starbase and the starbase complains", () => {
@@ -230,6 +262,15 @@ describe("photon torpedoes", () => {
     expect(hit?.enemyFire).toBe(false);
     expect(hit?.riker).toBe("outOfMind");
     expect(game.state.starbaseShields).toBe(2);
+  });
+
+  it("relieves the captain who destroys the last starbase", () => {
+    const { game } = gameWithQuadrant(["........", "........", "........", "E..B....", "........", "........", "........", "........"], {
+      state: { starbaseShields: 1, starbasesLeft: 1 },
+    });
+    const events = game.fireTorpedo(1, 0);
+    expect(find(events, "starbaseDestroyed")?.relieved).toBe(true);
+    expect(game.state.gameOver?.reason).toBe("relieved");
   });
 });
 
@@ -260,6 +301,16 @@ describe("enemy attacks", () => {
     const events = game.firePhasers(1);
     expect(types(events)).toContain("hullBreach");
     expect(game.state.gameOver?.reason).toBe("destroyed");
+  });
+
+  it("any of the Romulans can fire a torpedo", () => {
+    const { game, rng } = gameWithQuadrant(
+      ["K.......", "........", "........", "E.......", "........", "........", "........", ".......K"],
+      { enemyEnergy: [9000, 9000] },
+    );
+    (rng as QueueRng).push(0.99, 0.5); // picks the second (last) ship
+    const events = game.timerFired("enemyFire");
+    expect(find(events, "enemyArmingWeapons")?.sector).toEqual({ row: 8, col: 8 });
   });
 
   it("the timer makes a Romulan fire a torpedo at the Enterprise", () => {
@@ -309,8 +360,10 @@ describe("shields, engineering and repairs", () => {
     game.state.damage[0] = -1;
     game.state.damage[4] = -2;
     expect(game.repairEstimate()).toBeCloseTo(0.4, 10);
+    const stardate = game.state.stardate;
     game.repairAtStarbase();
     expect(game.state.damage.every((d) => d >= 0)).toBe(true);
+    expect(game.state.stardate).toBeGreaterThanOrEqual(stardate + 0.4);
     expect(game.repairEstimate()).toBeNull();
   });
 });
